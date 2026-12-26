@@ -1,7 +1,7 @@
 *.o
 *.so
 build/
-/linuxqq-wayland-fix
+/linuxqq-fix
 /qq-screenshot-helper
 /qq-screenshot-helper.desktop
 /dist/

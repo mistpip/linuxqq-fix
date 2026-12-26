@@ -2,7 +2,7 @@
 
 基于 [SHORiN-KiWATA/linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix) 的 Fork，新增 **X11 / Wayland 自动检测与原生 X11 模式支持**。
 
-同一个启动器（`linuxqq-fix` / `linuxqq-wayland-fix`）和应用菜单快捷方式「**QQ（修复版）**」会自动识别当前桌面会话：
+同一个启动器（`linuxqq-fix`）和应用菜单快捷方式「**QQ（修复版）**」会自动识别当前桌面会话：
 - **X11 会话**：自动以 `--ozone-platform=x11` 原生启动，跳过 Wayland 专属 Hook，提供全部跨平台增强功能及独立的语音通话低延迟修复。
 - **Wayland 会话**：完整保留上游的全部 Wayland 修复（屏幕共享、共享电脑声音、剪贴板、截图、输入法浮窗等）与通用增强功能。
 
@@ -11,7 +11,7 @@
 - **自动会话检测**：根据 `WAYLAND_DISPLAY` / `XDG_SESSION_TYPE` 自动切换 X11 或 Wayland 模式，也可通过 `QQ_FIX_BACKEND=auto|wayland|x11` 手动指定。
 - **独立 X11 语音延迟修复库（`libqq-x11-audio.so`）**：X11 下不加载 `libqq-wl-portal.so`，由轻量级 `libqq-x11-audio.so` 单独拦截 `libAVSDKPlugin.so` 的录音缓冲，消除语音通话 3 秒延迟。
 - **X11 闪传剪贴板适配**：X11 下复制闪传图片与链接直接使用 Electron 原生剪贴板，不再尝试调用 Wayland 剪贴板桥或 `wl-copy`。
-- **双模式自检与统一入口**：`--doctor` 适配 X11 环境检查；应用菜单快捷方式统一为「**QQ（修复版）**」，并提供 `linuxqq-fix` 命令别名。
+- **双模式自检与统一入口**：`--doctor` 适配 X11 环境检查；应用菜单快捷方式统一为「**QQ（修复版）**」，命令统一为 `linuxqq-fix`。
 
 ## 功能一览
 
@@ -47,13 +47,13 @@
 从本仓库的 [Releases](https://github.com/mistpip/linuxqq-fix/releases) 下载对应发行版与架构的安装包：
 
 ```bash
-sudo apt install ./linuxqq-wayland-fix_*debian12_amd64.deb     # Debian 12+ / Linux Mint
-sudo apt install ./linuxqq-wayland-fix_*ubuntu24.04_amd64.deb  # Ubuntu 24.04+
-sudo dnf install ./linuxqq-wayland-fix-*.fc43.x86_64.rpm       # Fedora 43+
-sudo pacman -U ./linuxqq-wayland-fix-*.pkg.tar.zst             # Arch（需先安装 linuxqq）
+sudo apt install ./linuxqq-fix_*debian12_amd64.deb     # Debian 12+ / Linux Mint
+sudo apt install ./linuxqq-fix_*ubuntu24.04_amd64.deb  # Ubuntu 24.04+
+sudo dnf install ./linuxqq-fix-*.fc43.x86_64.rpm       # Fedora 43+
+sudo pacman -U ./linuxqq-fix-*.pkg.tar.zst             # Arch（需先安装 linuxqq）
 ```
 
-> arm64 设备请下载对应的 `arm64` / `aarch64` 安装包。
+> arm64 设备请下载对应的 `arm64` / `aarch64` 安装包。如果之前安装过 `linuxqq-wayland-fix`，安装 `linuxqq-fix` 时包管理器会自动替换它。
 
 ### 从源码编译安装
 
@@ -76,7 +76,7 @@ sudo make install PREFIX=/usr
         linuxqq-fix.nixosModules.default
         {
           nixpkgs.config.allowUnfree = true;
-          programs.linuxqq-wayland-fix.enable = true;
+          programs.linuxqq-fix.enable = true;
         }
       ];
     };
@@ -90,7 +90,7 @@ sudo make install PREFIX=/usr
 2. 从应用菜单打开「**QQ（修复版）**」，或在终端运行：
 
 ```bash
-linuxqq-fix            # 自动检测 X11 / Wayland 启动（等同于 linuxqq-wayland-fix）
+linuxqq-fix            # 自动检测 X11 / Wayland 启动
 linuxqq-fix --doctor   # 检查当前环境与注入状态
 linuxqq-fix --help     # 查看全部可用环境变量与参数
 ```
@@ -109,8 +109,8 @@ linuxqq-fix uninstall  # 恢复原生「QQ」入口
 | 环境变量 | 说明 |
 | --- | --- |
 | `QQ_FIX_BACKEND` | 运行模式：`auto`（默认，自动检测）\| `wayland` \| `x11` |
-| `QQ_WAYLAND_FIX_QQ` | 手动指定 QQ 可执行文件或 AppImage 路径 |
-| `QQ_WAYLAND_FIX_LOG` | 日志文件路径（默认 `$XDG_RUNTIME_DIR/linuxqq-wayland-fix.log`） |
+| `QQ_FIX_QQ` | 手动指定 QQ 可执行文件或 AppImage 路径（兼容 `QQ_WAYLAND_FIX_QQ`） |
+| `QQ_FIX_LOG` | 日志文件路径（默认 `$XDG_RUNTIME_DIR/linuxqq-fix.log`，兼容 `QQ_WAYLAND_FIX_LOG`） |
 | `QQ_VOICE_LATENCY_MSEC` | 语音通话麦克风缓冲毫秒数（默认 `30`，设为 `0` 关闭） |
 | `QQ_LINKCARD_FETCH` | 链接卡片抓取策略：`known`（默认）\| `all` \| `tencent` |
 | `QQ_WAYLAND_FIX_ANGLE` | Wayland 下 ANGLE 后端：`auto` \| `vulkan` \| `swiftshader` \| `off` |

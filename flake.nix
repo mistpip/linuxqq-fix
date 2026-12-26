@@ -1,5 +1,5 @@
 {
-  description = "linuxqq-wayland-fix：修复 Linux QQ 在 Wayland 下的屏幕共享、共享电脑声音、剪贴板和截图闪退";
+  description = "linuxqq-fix：自动适配 X11 与 Wayland 的 Linux QQ 修复与增强版";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -64,21 +64,21 @@
     {
       packages = perSystem (pkgs: {
         default = mkPackage { inherit pkgs; };
-        linuxqq-wayland-fix = mkPackage { inherit pkgs; };
+        linuxqq-fix = mkPackage { inherit pkgs; };
       });
 
       overlays.default = final: _prev: {
-        linuxqq-wayland-fix = mkPackage { pkgs = final; };
+        linuxqq-fix = mkPackage { pkgs = final; };
       };
 
       nixosModules = {
         default = module;
-        linuxqq-wayland-fix = module;
+        linuxqq-fix = module;
       };
 
       homeModules = {
         default = homeModule;
-        linuxqq-wayland-fix = homeModule;
+        linuxqq-fix = homeModule;
       };
 
       devShells = perSystem (pkgs: {

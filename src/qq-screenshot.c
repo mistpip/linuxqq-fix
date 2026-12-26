@@ -59,7 +59,7 @@
 
 /* 截图 helper 的默认安装路径（make 按 LIBEXECDIR 覆盖）。 */
 #ifndef QQ_SCREENSHOT_HELPER
-#define QQ_SCREENSHOT_HELPER "/usr/lib/linuxqq-wayland-fix/qq-screenshot-helper"
+#define QQ_SCREENSHOT_HELPER "/usr/lib/linuxqq-fix/qq-screenshot-helper"
 #endif
 
 /* ---------------- 截取 Wayland 输出 ---------------- */

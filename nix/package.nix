@@ -46,7 +46,7 @@ let
   ];
 in
 stdenv.mkDerivation (finalAttrs: {
-  pname = "linuxqq-wayland-fix";
+  pname = "linuxqq-fix";
   inherit version;
   src = source;
 
@@ -90,15 +90,15 @@ stdenv.mkDerivation (finalAttrs: {
 
   postFixup = ''
     # 菜单里的 Exec 用绝对路径，profile 不在 PATH 里也能启动。
-    substituteInPlace $out/share/applications/linuxqq-wayland-fix.desktop \
-      --replace-fail 'Exec=linuxqq-wayland-fix' "Exec=$out/bin/linuxqq-wayland-fix"
+    substituteInPlace $out/share/applications/linuxqq-fix.desktop \
+      --replace-fail 'Exec=linuxqq-fix' "Exec=$out/bin/linuxqq-fix"
 
     # 下面两个补丁只改装出来的运行时脚本，不动仓库源码。
     #
     # 1. 上游用 `compgen -G` 判断有没有崩溃记录。compgen 属于 bash 的可编程补全
     #    内建，nix 构建出的 bash 没编译它（compgen: command not found），而
     #    keep_crash_records 在每次启动前都会调用。换成等价的 ls 判断。
-    substituteInPlace $out/bin/linuxqq-wayland-fix \
+    substituteInPlace $out/bin/linuxqq-fix \
       --replace-fail 'compgen -G "$QQ_CRASH_DIR/tomb_*.txt" >/dev/null || return 0' \
       'ls "$QQ_CRASH_DIR"/tomb_*.txt >/dev/null 2>&1 || return 0'
 
@@ -107,7 +107,7 @@ stdenv.mkDerivation (finalAttrs: {
     #    store 里的 .../opt/QQ；没设这个变量时保持上游的 /opt/QQ 行为。
     #    qq_runtime_exe 找不到运行中的 QQ 时的回退路径也要跟着走 store
     #    （qq_runtime_dir、共享防闪退的 qqbin 都由它得来）。
-    substituteInPlace $out/bin/linuxqq-wayland-fix \
+    substituteInPlace $out/bin/linuxqq-fix \
       --replace-fail 'elif [[ -d /opt/QQ/resources/app ]]; then' \
       'elif [[ -d "''${QQ_WAYLAND_FIX_QQ_ROOT:-/opt/QQ}/resources/app" ]]; then' \
       --replace-fail '        echo /opt/QQ/resources/app' \
@@ -118,7 +118,7 @@ stdenv.mkDerivation (finalAttrs: {
     # 3. 上游在 PATH 里只找 linuxqq（AppImage 包的命令名）。nixpkgs 的 QQ 命令
     #    叫 qq，加上它，这样没有写死 QQ 路径时（没开 allowUnfree，见 flake.nix）
     #    启动器仍能从 PATH 里找到 nixpkgs 装的 QQ。
-    substituteInPlace $out/bin/linuxqq-wayland-fix \
+    substituteInPlace $out/bin/linuxqq-fix \
       --replace-fail '    elif command -v linuxqq >/dev/null 2>&1; then
         command -v linuxqq
 ' \
@@ -174,7 +174,7 @@ stdenv.mkDerivation (finalAttrs: {
     # QQ_WAYLAND_FIX_QQ：指向 pkgs.qq 的启动脚本（它会自己处理 libssh2 预加载、
     #   gsettings / GIO 模块、NIXOS_OZONE_WL 等 NixOS 上必需的运行环境）。
     # QQ_WAYLAND_FIX_QQ_ROOT：上面第 2 个补丁用到的 QQ 安装目录。
-    wrapProgram $out/bin/linuxqq-wayland-fix \
+    wrapProgram $out/bin/linuxqq-fix \
       --prefix PATH : ${lib.makeBinPath runtimeTools} \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ libva (lib.getLib pipewire) ]} \
       --suffix LD_LIBRARY_PATH : /run/opengl-driver/lib \
@@ -187,18 +187,14 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   meta = {
-    description = "修复 Linux QQ 在 Wayland 下的屏幕共享、共享电脑声音、剪贴板和截图闪退";
+    description = "自动适配 X11 与 Wayland 的 Linux QQ 修复与增强版";
     longDescription = ''
-      通过 LD_PRELOAD 向 Linux QQ 注入几个小库，不修改 QQ 自身的文件：
-      libqq-wl-portal.so（屏幕共享与共享设备音频）、libqq-clipbridge.so
-      （X11 与 Wayland 剪贴板双向桥接）、libqq-screenshot.so（截图防闪退）、
-      libqq-borderfix.so（共享时隐藏全屏边框窗口）、
-      libqq-ime.so（输入法浮窗位置）。
-      从应用菜单的「QQ（Wayland修复版）」启动，或用 linuxqq-wayland-fix --doctor 自检。
+      通过 LD_PRELOAD 向 Linux QQ 注入增强与修复模块，自动检测 X11 / Wayland 会话。
+      从应用菜单的「QQ（修复版）」启动，或用 linuxqq-fix --doctor 自检。
     '';
-    homepage = "https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix";
+    homepage = "https://github.com/mistpip/linuxqq-fix";
     license = lib.licenses.mit;
     platforms = lib.platforms.linux;
-    mainProgram = "linuxqq-wayland-fix";
+    mainProgram = "linuxqq-fix";
   };
 })

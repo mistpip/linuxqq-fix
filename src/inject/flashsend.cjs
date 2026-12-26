@@ -30,7 +30,7 @@ const ntkernel = require('./ntkernel.cjs');
 const TAG = '[qq-flashsend]';
 const DAYS = [14, 90, 180];               // 可选有效期
 const UPLOAD_SCENE_AIO_FILE_SELECTOR = 10;
-const COVER_DIR = path.join(process.env.XDG_RUNTIME_DIR || os.tmpdir(), 'linuxqq-wayland-fix', 'flash-cover');
+const COVER_DIR = path.join(process.env.XDG_RUNTIME_DIR || os.tmpdir(), 'linuxqq-fix', 'flash-cover');
 const IMG_RE = /\.(png|jpe?g|gif|webp|bmp)$/i;
 const CHAT_TYPES = new Set([1, 2, 100]);  // 私聊、群聊、群临时会话
 

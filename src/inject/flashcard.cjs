@@ -321,7 +321,7 @@ const COPY_MAX = 50 << 20;
 //   3. Electron 的 clipboard（至少 QQ 里能粘贴）。
 function bridgeCopy(data, mime) {
     const rt = process.env.XDG_RUNTIME_DIR;
-    const sock = rt && path.join(rt, 'linuxqq-wayland-fix', `clip-${process.pid}.sock`);
+    const sock = rt && path.join(rt, 'linuxqq-fix', `clip-${process.pid}.sock`);
     if (!sock || !fs.existsSync(sock)) return Promise.resolve(false);
     return new Promise(resolve => {
         let reply = '';

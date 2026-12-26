@@ -1,17 +1,17 @@
 #!/bin/bash
-# linuxqq-wayland-fix @VERSION@ —— 修复 Linux QQ 在 Wayland 与 X11 下的功能与体验问题（自动检测当前会话）。
+# linuxqq-fix @VERSION@ —— 修复 Linux QQ 在 Wayland 与 X11 下的功能与体验问题（自动检测当前会话）。
 # https://github.com/mistpip/linuxqq-fix
 #
-#   linuxqq-wayland-fix [QQ 的参数...]   自动检测 Wayland / X11 并启动修复版 QQ（也可使用 linuxqq-fix）
-#   linuxqq-wayland-fix --doctor         检查环境与当前 QQ 版本是否兼容
-#   linuxqq-wayland-fix --version
-#   linuxqq-wayland-fix install          覆盖原生 QQ 快捷方式（原来的「QQ」改为启动修复版，隐藏「QQ（修复版）」）
-#   linuxqq-wayland-fix uninstall        取消覆盖，恢复原生 QQ 快捷方式
+#   linuxqq-fix [QQ 的参数...]   自动检测 Wayland / X11 并启动修复版 QQ（也可使用 linuxqq-fix）
+#   linuxqq-fix --doctor         检查环境与当前 QQ 版本是否兼容
+#   linuxqq-fix --version
+#   linuxqq-fix install          覆盖原生 QQ 快捷方式（原来的「QQ」改为启动修复版，隐藏「QQ（修复版）」）
+#   linuxqq-fix uninstall        取消覆盖，恢复原生 QQ 快捷方式
 #
 # 环境变量：
 #   QQ_FIX_BACKEND            运行模式：auto（默认，自动检测 Wayland/X11）| wayland | x11
 #   QQ_WAYLAND_FIX_QQ         QQ 的启动命令（默认先找 PATH 里的 linuxqq，再找 /opt/QQ/qq）
-#   QQ_WAYLAND_FIX_LOG        日志文件（默认 $XDG_RUNTIME_DIR/linuxqq-wayland-fix.log）
+#   QQ_WAYLAND_FIX_LOG        日志文件（默认 $XDG_RUNTIME_DIR/linuxqq-fix.log）
 #   QQ_WAYLAND_FIX_ANGLE      ANGLE 后端：auto（默认，检测到 Vulkan 且显示 GPU 不是 NVIDIA 时用 vulkan）| vulkan | swiftshader | off
 #                             auto 下 vulkan 画不出窗口时会自动改用默认后端重开，并记住这块显卡（QQ 更新后重试）
 #   VK_DRIVER_FILES           Vulkan 设备列表。混合显卡下不设时，启动器会自动限定到显示 GPU
@@ -55,15 +55,15 @@ IME_LIB="$LIBDIR/libqq-ime.so"
 INJECT_LIB="$LIBDIR/libqq-inject.so"
 X11_AUDIO_LIB="$LIBDIR/libqq-x11-audio.so"
 INJECT_ENTRY="$LIBDIR/inject/main.cjs"
-LOG="${QQ_WAYLAND_FIX_LOG:-${XDG_RUNTIME_DIR:-/tmp}/linuxqq-wayland-fix.log}"
+LOG="${QQ_FIX_LOG:-${QQ_WAYLAND_FIX_LOG:-${XDG_RUNTIME_DIR:-/tmp}/linuxqq-fix.log}}"
 QQ_CRASH_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/QQ/crash_files"
-CRASH_KEEP="${XDG_CACHE_HOME:-$HOME/.cache}/linuxqq-wayland-fix/crash"
-ANGLE_FALLBACK="${XDG_CACHE_HOME:-$HOME/.cache}/linuxqq-wayland-fix/angle-vulkan-failed"
+CRASH_KEEP="${XDG_CACHE_HOME:-$HOME/.cache}/linuxqq-fix/crash"
+ANGLE_FALLBACK="${XDG_CACHE_HOME:-$HOME/.cache}/linuxqq-fix/angle-vulkan-failed"
 USER_APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 QQ_DESKTOP_IDS=(qq.desktop linuxqq.desktop)
-FIX_DESKTOP_ID=linuxqq-wayland-fix.desktop
-DESKTOP_MARK=X-LinuxQQ-Wayland-Fix
-DESKTOP_BACKUP=.linuxqq-wayland-fix.bak
+FIX_DESKTOP_ID=linuxqq-fix.desktop
+DESKTOP_MARK=X-LinuxQQ-Fix
+DESKTOP_BACKUP=.linuxqq-fix.bak
 
 # QQ 崩溃时 Bugly 把调用栈写进 crash_files/tomb_*.txt，但 linuxqq 启动脚本每次都会清空这个目录。
 # 启动前把它们复制到缓存目录保存，--doctor 会列出最近的几次。
@@ -79,8 +79,8 @@ keep_crash_records() {
 
 # 优先用 QQ 包自己的 linuxqq 命令（linuxqq 读 qq-flags.conf，linuxqq-appimage 启动 AppImage）。
 find_qq() {
-    if [[ -n "${QQ_WAYLAND_FIX_QQ:-}" ]]; then
-        echo "$QQ_WAYLAND_FIX_QQ"
+    if [[ -n "${QQ_FIX_QQ:-${QQ_WAYLAND_FIX_QQ:-}}" ]]; then
+        echo "${QQ_FIX_QQ:-$QQ_WAYLAND_FIX_QQ}"
     elif command -v linuxqq >/dev/null 2>&1; then
         command -v linuxqq
     elif [[ -x /opt/QQ/qq ]]; then
@@ -432,7 +432,7 @@ watch_angle_vulkan() {
     (( i < 40 )) || return 0
 
     mkdir -p "${ANGLE_FALLBACK%/*}" && angle_fallback_key > "$ANGLE_FALLBACK"
-    echo "=== linuxqq-wayland-fix: ANGLE Vulkan 画不出窗口（GPU 进程反复崩溃），改用默认后端重开 QQ；已记录到 $ANGLE_FALLBACK"
+    echo "=== linuxqq-fix: ANGLE Vulkan 画不出窗口（GPU 进程反复崩溃），改用默认后端重开 QQ；已记录到 $ANGLE_FALLBACK"
     kill -TERM "$qq_pid" 2>/dev/null
     for ((i = 0; i < 50; i++)); do
         process_alive "$qq_pid" || break
@@ -649,13 +649,13 @@ user_qq_appimages() {
 # install / uninstall：覆盖原生 QQ 快捷方式。
 # 桌面环境对同名 .desktop 优先用 $XDG_DATA_HOME/applications 里的那份，所以在那里放：
 #   - QQ 包入口的副本，Exec 改成本启动器 —— 原来的「QQ」就启动修复版；
-#   - linuxqq-wayland-fix.desktop 的副本，加 NoDisplay=true —— 藏起「QQ（Wayland修复版）」，免得菜单里有两个 QQ。
+#   - linuxqq-fix.desktop 的副本，加 NoDisplay=true —— 藏起「QQ（修复版）」，免得菜单里有两个 QQ。
 # QQ 包入口：linuxqq 和腾讯官方 deb/rpm 是 qq.desktop，linuxqq-appimage 是 linuxqq.desktop。
 # Gear Lever / AppImageLauncher 管理的 AppImage，入口本来就在用户目录（见 user_qq_appimages），就地改写：
-# Exec 换成「env QQ_WAYLAND_FIX_QQ=<AppImage> linuxqq-wayland-fix <原来的参数>」，TryExec 保持 AppImage 路径
+# Exec 换成「env QQ_WAYLAND_FIX_QQ=<AppImage> linuxqq-fix <原来的参数>」，TryExec 保持 AppImage 路径
 # （Gear Lever 靠 TryExec 认出自己管理的应用，改了它就不在 Gear Lever 里显示了）。Gear Lever 更新 QQ 时会
 # 重写这个文件，更新后再运行一次 install。
-# 写入的文件带 X-LinuxQQ-Wayland-Fix 标记，uninstall 只删带标记的；用户目录里原有的同名文件先改名备份，uninstall 时还原。
+# 写入的文件带 X-LinuxQQ-Fix 标记，uninstall 只删带标记的；用户目录里原有的同名文件先改名备份，uninstall 时还原。
 # 副本带 TryExec：本工具被卸载后它不会变成点了没反应的入口，但桌面环境也不会退回 QQ 包的入口
 # （GLib 实测：用户目录的同名条目加载失败，整个 ID 就没了），所以卸载本工具前要先 uninstall。
 is_our_desktop() {
@@ -686,7 +686,7 @@ write_desktop() {
     local id="$1" src="$2" kind="$3" img="${4:-}" dst="$USER_APPS/$1" envarg=""
     if [[ "$kind" == appimage ]]; then
         envarg=$(desktop_exec_arg "QQ_WAYLAND_FIX_QQ=$img") || {
-            echo "linuxqq-wayland-fix: AppImage 路径里有不支持的字符：$img" >&2
+            echo "linuxqq-fix: AppImage 路径里有不支持的字符：$img" >&2
             return 1
         }
     fi
@@ -701,7 +701,7 @@ write_desktop() {
             vars = ""
             while (1) {
                 sub(/^[ \t]+/, "", v)
-                if (v == "") return "env" vars " " envarg " linuxqq-wayland-fix %U"
+                if (v == "") return "env" vars " " envarg " linuxqq-fix %U"
                 c = substr(v, 1, 1)
                 if (c == "\"" || c == "\047") { j = index(substr(v, 2), c); tok = j ? substr(v, 1, j + 1) : v }
                 else if (match(v, /[ \t]/)) tok = substr(v, 1, RSTART - 1)
@@ -712,13 +712,13 @@ write_desktop() {
                     if (tok !~ /^QQ_WAYLAND_FIX_QQ=/) vars = vars " " tok
                     continue
                 }
-                return "env" vars " " envarg " linuxqq-wayland-fix" v
+                return "env" vars " " envarg " linuxqq-fix" v
             }
         }
         function extra() {
             if (kind == "override") {
-                print "Exec=linuxqq-wayland-fix %U"
-                print "TryExec=linuxqq-wayland-fix"
+                print "Exec=linuxqq-fix %U"
+                print "TryExec=linuxqq-fix"
             } else if (kind == "appimage") {
                 if (!seen_exec) print "Exec=" appimage_exec("")
                 if (!seen_tryexec) print "TryExec=" img
@@ -769,7 +769,7 @@ install_desktop() {
         ids+=("$id") srcs+=("$src") kinds+=(override) imgs+=("")
     done
     if [[ $found -eq 0 ]]; then
-        echo "linuxqq-wayland-fix: 找不到 QQ 的快捷方式（系统里的 ${QQ_DESKTOP_IDS[*]}，或 $(tilde "$USER_APPS") 里启动 QQ AppImage 的），确认已安装 linuxqq、linuxqq-appimage，或用 Gear Lever 等工具集成了 QQ 的 AppImage" >&2
+        echo "linuxqq-fix: 找不到 QQ 的快捷方式（系统里的 ${QQ_DESKTOP_IDS[*]}，或 $(tilde "$USER_APPS") 里启动 QQ AppImage 的），确认已安装 linuxqq、linuxqq-appimage，或用 Gear Lever 等工具集成了 QQ 的 AppImage" >&2
         return 1
     fi
     mkdir -p "$USER_APPS" || return 1
@@ -785,10 +785,10 @@ install_desktop() {
     fi
     refresh_user_apps
     tick "菜单里的「QQ」改为启动修复版"
-    [[ $hidden -eq 1 ]] && tick "隐藏「QQ（Wayland修复版）」"
+    [[ $hidden -eq 1 ]] && tick "隐藏「QQ（修复版）」"
     for b in "${backed[@]}"; do tick "备份原有的 $b"; done
     [[ " ${kinds[*]} " == *" appimage "* ]] && echo "用 Gear Lever 等工具更新 QQ 后，快捷方式会被重写，再运行一次 install 即可"
-    echo "恢复原样：linuxqq-wayland-fix uninstall"
+    echo "恢复原样：linuxqq-fix uninstall"
 }
 
 uninstall_desktop() {
@@ -813,7 +813,7 @@ uninstall_desktop() {
     fi
     refresh_user_apps
     [[ $qq -eq 1 ]] && tick "菜单里的「QQ」恢复为原版"
-    [[ $shown -eq 1 ]] && tick "重新显示「QQ（Wayland修复版）」"
+    [[ $shown -eq 1 ]] && tick "重新显示「QQ（修复版）」"
     for id in "${restored[@]}"; do tick "还原原有的 $id"; done
 }
 
@@ -823,7 +823,7 @@ doctor() {
     note() { printf '  \e[33m!\e[0m %s\n' "$*"; warn=$((warn + 1)); }
     bad()  { printf '  \e[31m✗\e[0m %s\n' "$*"; fail=$((fail + 1)); }
 
-    echo "linuxqq-wayland-fix $VERSION 自检"
+    echo "linuxqq-fix $VERSION 自检"
     echo
     echo "[基础]"
     local mode; mode=$(session_mode)
@@ -844,7 +844,7 @@ doctor() {
     for f in "$USER_APPS"/*.desktop; do
         [[ "${f##*/}" != "$FIX_DESKTOP_ID" ]] && is_our_desktop "$f" && overridden+=("$(tilde "$f")")
     done
-    [[ ${#overridden[@]} -gt 0 ]] && pass "已覆盖原生 QQ 快捷方式: ${overridden[*]}（linuxqq-wayland-fix uninstall 恢复）"
+    [[ ${#overridden[@]} -gt 0 ]] && pass "已覆盖原生 QQ 快捷方式: ${overridden[*]}（linuxqq-fix uninstall 恢复）"
     if [[ "$mode" == wayland ]]; then
     [[ -r "$SCREENSHARE_LIB" ]] && pass "屏幕共享修复: $SCREENSHARE_LIB" || bad "找不到 $SCREENSHARE_LIB"
     if clipboard_auto_disabled; then
@@ -1223,7 +1223,7 @@ doctor() {
 
 case "${1:-}" in
     --doctor) doctor; exit $? ;;
-    --version) echo "linuxqq-wayland-fix $VERSION"; exit 0 ;;
+    --version) echo "linuxqq-fix $VERSION"; exit 0 ;;
     install) install_desktop; exit $? ;;
     uninstall) uninstall_desktop; exit $? ;;
     --help|-h) sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 0 ;;
@@ -1231,7 +1231,7 @@ esac
 
 QQ=$(find_qq)
 if [[ -z "$QQ" ]]; then
-    echo "linuxqq-wayland-fix: 找不到 QQ（linuxqq、/opt/QQ/qq，或用户目录里启动 QQ AppImage 的快捷方式），可用 QQ_WAYLAND_FIX_QQ 指定" >&2
+    echo "linuxqq-fix: 找不到 QQ（linuxqq、/opt/QQ/qq，或用户目录里启动 QQ AppImage 的快捷方式），可用 QQ_WAYLAND_FIX_QQ 指定" >&2
     exit 1
 fi
 
@@ -1275,7 +1275,7 @@ if [[ "$MODE" == x11 ]]; then
     done
 
     keep_crash_records
-    { echo "=== linuxqq-wayland-fix $VERSION (x11) $(date '+%F %T') $QQ ${ozone_arg[*]} $* ptt=$(ptt_enabled && echo on || echo off) flashcard=$(flashcard_enabled && echo on || echo off) voice_latency=${QQ_VOICE_LATENCY_MSEC:-30}ms"; } >"$LOG" 2>/dev/null || LOG=/dev/null
+    { echo "=== linuxqq-fix $VERSION (x11) $(date '+%F %T') $QQ ${ozone_arg[*]} $* ptt=$(ptt_enabled && echo on || echo off) flashcard=$(flashcard_enabled && echo on || echo off) voice_latency=${QQ_VOICE_LATENCY_MSEC:-30}ms"; } >"$LOG" 2>/dev/null || LOG=/dev/null
 
     exec "$QQ" "${ozone_arg[@]}" "$@" >>"$LOG" 2>&1
 fi
@@ -1316,7 +1316,7 @@ if restrict_vulkan_icds; then
 fi
 
 keep_crash_records
-{ echo "=== linuxqq-wayland-fix $VERSION $(date '+%F %T') $QQ $* angle=$(angle_mode) icd=$icd_note clipboard=$(clipboard_state) video=$QQ_WAYLAND_FIX_VIDEO_PLAYER ptt=$(ptt_enabled && echo on || echo off) flashcard=$(flashcard_enabled && echo on || echo off)"; } >"$LOG" 2>/dev/null || LOG=/dev/null
+{ echo "=== linuxqq-fix $VERSION $(date '+%F %T') $QQ $* angle=$(angle_mode) icd=$icd_note clipboard=$(clipboard_state) video=$QQ_WAYLAND_FIX_VIDEO_PLAYER ptt=$(ptt_enabled && echo on || echo off) flashcard=$(flashcard_enabled && echo on || echo off)"; } >"$LOG" 2>/dev/null || LOG=/dev/null
 
 # auto 选了 vulkan 时盯住启动阶段（见 angle_fallback_key）。用双重 fork 脱离 QQ：
 # 监视进程不做 QQ 的子进程，退出时不会在 QQ 下面留僵尸。

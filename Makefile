@@ -1,11 +1,11 @@
-# linuxqq-wayland-fix
+# linuxqq-fix
 #
 #   make
 #   make install DESTDIR=... PREFIX=/usr
 #
-# LIBEXECDIR 下放两个注入库；启动脚本在安装时写入它的绝对路径。
+# LIBEXECDIR 下放注入库；启动脚本在安装时写入它的绝对路径。
 
-NAME       := linuxqq-wayland-fix
+NAME       := linuxqq-fix
 VERSION    ?= $(or $(shell git describe --tags --always --dirty 2>/dev/null | sed 's/^v//'),0.0.0)
 
 PREFIX     ?= /usr
@@ -134,7 +134,6 @@ install: all
 	install -Dm755 src/xdg-open      $(DESTDIR)$(LIBEXECDIR)/bin/xdg-open
 	install -Dm644 $(SHOT_HELPER_DESKTOP) $(DESTDIR)$(DATADIR)/applications/$(SHOT_HELPER_DESKTOP)
 	install -Dm755 $(CMD)            $(DESTDIR)$(BINDIR)/$(CMD)
-	ln -sf $(CMD)                    $(DESTDIR)$(BINDIR)/linuxqq-fix
 	install -Dm644 $(CMD).desktop    $(DESTDIR)$(DATADIR)/applications/$(CMD).desktop
 	install -Dm644 README.md         $(DESTDIR)$(DOCDIR)/README.md
 	for f in docs/*.md; do install -Dm644 "$$f" "$(DESTDIR)$(DOCDIR)/$$f"; done

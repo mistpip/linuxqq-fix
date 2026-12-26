@@ -507,7 +507,7 @@ static void finish_reads(void)
  * 粘贴不到；闪传卡片（inject/flashcard.cjs）复制图片、链接时就改走这里，用 data-control 放上去，
  * 跟 QQ 自己复制的内容一样由缓存提供。
  *
- * socket：$XDG_RUNTIME_DIR/linuxqq-wayland-fix/clip-<pid>.sock（0600）。协议：客户端先发一行
+ * socket：$XDG_RUNTIME_DIR/linuxqq-fix/clip-<pid>.sock（0600）。协议：客户端先发一行
  * 「MIME<TAB>MIME…\n」，后面跟数据，写完 shutdown(SHUT_WR)；本线程放好后回「ok\n」或「error …\n」。
  * 文本（text/plain…）会同时按 UTF8_STRING 等名字提供，QQ 自己粘贴也走得通。
  */
@@ -558,7 +558,7 @@ static int ext_open(void)
     if (!rt || !*rt)
         return -1;
     char dir[96];
-    if (snprintf(dir, sizeof(dir), "%s/linuxqq-wayland-fix", rt) >= (int)sizeof(dir))
+    if (snprintf(dir, sizeof(dir), "%s/linuxqq-fix", rt) >= (int)sizeof(dir))
         return -1;
     mkdir(dir, 0700);
     ext_clean_stale(dir);

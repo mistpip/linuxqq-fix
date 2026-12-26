@@ -26,7 +26,7 @@ const { execFile } = require('node:child_process');
 const TAG = '[qq-ptt]';
 const DECODER = path.join(__dirname, '..', 'qq-ptt-decode');
 const RENDERER_PAGE = 'app://./renderer/index.html';
-const CACHE_DIR = path.join(process.env.XDG_RUNTIME_DIR || os.tmpdir(), 'linuxqq-wayland-fix', 'ptt');
+const CACHE_DIR = path.join(process.env.XDG_RUNTIME_DIR || os.tmpdir(), 'linuxqq-fix', 'ptt');
 const CACHE_KEEP = 40;
 const MAX_FILE = 8 << 20;
 

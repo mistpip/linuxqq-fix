@@ -1,11 +1,11 @@
-%global srcname linuxqq-wayland-fix
+%global srcname linuxqq-fix
 
-Name:           linuxqq-wayland-fix
+Name:           linuxqq-fix
 Version:        %{_ver}
 Release:        1%{?dist}
-Summary:        Fix Linux QQ screen sharing, device audio and clipboard on Wayland
+Summary:        Fix and enhance Linux QQ on both X11 and Wayland
 License:        MIT
-URL:            https://github.com/SHORiN-KiWATA/%{srcname}
+URL:            https://github.com/mistpip/%{srcname}
 Source0:        %{name}-%{version}.tar.gz
 
 BuildRequires:  gcc
@@ -19,11 +19,14 @@ BuildRequires:  wayland-devel
 Requires:       glib2
 Recommends:     linuxqq
 Recommends:     xdg-desktop-portal
+Conflicts:      linuxqq-wayland-fix
+Obsoletes:      linuxqq-wayland-fix
 
 %description
-Fixes Linux QQ on Wayland: screen sharing does not work, shared device
-audio is silent, and copy/paste between QQ and other apps is broken.
-Open "QQ（Wayland修复版）" from the application menu.
+Auto-detects X11 and Wayland sessions for Linux QQ. Provides PTT voice
+playback/sending, low-latency voice calls, flash transfer cards, image
+previews, link preview cards, and Wayland screen sharing/clipboard/screenshot fixes.
+Open "QQ（修复版）" from the application menu.
 
 %prep
 %autosetup
@@ -39,12 +42,11 @@ Open "QQ（Wayland修复版）" from the application menu.
 %license %{_datadir}/licenses/%{srcname}/LICENSE
 %doc %{_docdir}/%{srcname}/README.md
 %doc %{_docdir}/%{srcname}/docs
-%{_bindir}/linuxqq-wayland-fix
 %{_bindir}/linuxqq-fix
 %{_libdir}/%{srcname}/
-%{_datadir}/applications/linuxqq-wayland-fix.desktop
+%{_datadir}/applications/linuxqq-fix.desktop
 %{_datadir}/applications/qq-screenshot-helper.desktop
 
 %changelog
-* Thu Oct 01 2026 Shorin <shorin@example.com> - %{version}-1
-- See https://github.com/SHORiN-KiWATA/%{srcname}/releases
+* Sat Dec 26 2026 mistpip - %{version}-1
+- See https://github.com/mistpip/%{srcname}/releases

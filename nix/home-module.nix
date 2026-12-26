@@ -8,15 +8,15 @@
   osConfig ? null,
   ...
 }: let
-  cfg = config.programs.linuxqq-wayland-fix;
+  cfg = config.programs.linuxqq-fix;
 
   systemPortal =
     if osConfig == null
     then null
     else osConfig.xdg.portal.enable or null;
 in {
-  options.programs.linuxqq-wayland-fix = {
-    enable = lib.mkEnableOption "linuxqq-wayland-fix（修复 Linux QQ 在 Wayland 下的屏幕共享、共享电脑声音、剪贴板和截图）";
+  options.programs.linuxqq-fix = {
+    enable = lib.mkEnableOption "linuxqq-fix（自动适配 X11 与 Wayland 的 Linux QQ 修复与增强版）";
 
     package = lib.mkOption {
       type = lib.types.package;
@@ -24,9 +24,9 @@ in {
         inherit pkgs;
         overrides = {qqPackage = cfg.qq;};
       };
-      defaultText = lib.literalExpression "linuxqq-wayland-fix.packages.\${system}.default";
+      defaultText = lib.literalExpression "linuxqq-fix.packages.\${system}.default";
       description = ''
-        使用的 linuxqq-wayland-fix 包。默认用当前 pkgs 由 flake 里的
+        使用的 linuxqq-fix 包。默认用当前 pkgs 由 flake 里的
         {file}`nix/package.nix` 构建，因此跟随你系统的 nixpkgs。
       '';
     };
@@ -53,7 +53,7 @@ in {
     # 独立模式（osConfig 为 null）下判断不了系统有没有 portal；
     # 被 NixOS 模块接管时能直接看到 xdg.portal.enable。
     warnings = lib.optional (systemPortal == false) ''
-      programs.linuxqq-wayland-fix 已启用，但系统里没有启用 xdg-desktop-portal。
+      programs.linuxqq-fix 已启用，但系统里没有启用 xdg-desktop-portal。
       QQ 的屏幕共享走 portal 的 ScreenCast 接口，缺了它共享会失败；
       Home Manager 只能装用户级的东西，请在 NixOS 配置里设置
       xdg.portal.enable = true，niri / Hyprland 这类合成器一般还要额外启用

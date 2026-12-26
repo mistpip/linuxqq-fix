@@ -4,7 +4,7 @@
 set -euo pipefail
 
 kind=$1 label=$2 version=$3
-pkg=linuxqq-wayland-fix
+pkg=linuxqq-fix
 root=$(cd "$(dirname "$0")/.." && pwd)
 dist=$root/dist
 mkdir -p "$dist"
@@ -22,16 +22,19 @@ deb)
 Package: $pkg
 Version: $version-1~$label
 Architecture: $arch
-Maintainer: Shorin <shorin@example.com>
+Maintainer: mistpip <mistpip@users.noreply.github.com>
 Depends: libc6 (>= 2.34), libglib2.0-0t64 | libglib2.0-0, libx11-6, libwayland-client0
 Recommends: linuxqq, xdg-desktop-portal
+Conflicts: linuxqq-wayland-fix
+Replaces: linuxqq-wayland-fix
 Section: net
 Priority: optional
-Homepage: https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix
-Description: Fix Linux QQ screen sharing, device audio and clipboard on Wayland
- Fixes Linux QQ on Wayland: screen sharing does not work, shared device
- audio is silent, and copy/paste between QQ and other apps is broken.
- Open "QQ（Wayland修复版）" from the application menu.
+Homepage: https://github.com/mistpip/linuxqq-fix
+Description: Fix and enhance Linux QQ on both X11 and Wayland
+ Auto-detects X11 and Wayland sessions for Linux QQ. Provides PTT voice
+ playback/sending, low-latency voice calls, flash transfer cards, image
+ previews, link preview cards, and Wayland screen sharing/clipboard/screenshot fixes.
+ Open "QQ（修复版）" from the application menu.
 CTRL
     dpkg-deb --root-owner-group --build "$stage" "$dist/${pkg}_${version}-1~${label}_${arch}.deb"
     ;;

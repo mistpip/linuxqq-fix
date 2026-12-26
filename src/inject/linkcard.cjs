@@ -25,7 +25,7 @@
 // 本机抓取：独立的 Electron session（不带 QQ 的 cookie，走系统代理），只认 http/https，
 // 每一跳（包括重定向）都先解析域名，拒绝内网、回环、链路本地等地址；最多 5 次重定向、8 秒超时，
 // 网页只读到 <body 为止、最多 1MB。图片由渲染层直接 <img> 加载，地址在这里按同样的规矩把关（imageAllowed）。
-// 结果缓存在内存和 ~/.cache/linuxqq-wayland-fix/linkcards.json：成功 1 天，失败 1 小时。
+// 结果缓存在内存和 ~/.cache/linuxqq-fix/linkcards.json：成功 1 天，失败 1 小时。
 'use strict';
 
 const { app, net, session, shell, BrowserWindow } = require('electron');
@@ -50,7 +50,7 @@ const MAX_QUEUE = 100;
 const UA = 'Mozilla/5.0 (compatible; LinkPreviewBot/1.0)';
 const TENCENT_API = 'https://cgi.connect.qq.com/qqconnectopen/get_urlinfoForQQV2?url=';
 const CACHE_FILE = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'),
-    'linuxqq-wayland-fix', 'linkcards.json');
+    'linuxqq-fix', 'linkcards.json');
 
 // 默认允许本机抓取的站点（含子域名）
 const KNOWN_SITES = [
