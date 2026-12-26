@@ -32,6 +32,7 @@ SH_LIB     := libqq-screenshot.so
 BF_LIB     := libqq-borderfix.so
 IME_LIB    := libqq-ime.so
 INJ_LIB    := libqq-inject.so
+X11_AUD_LIB := libqq-x11-audio.so
 PTT_DECODE := qq-ptt-decode
 SHOT_HELPER := qq-screenshot-helper
 SHOT_HELPER_DESKTOP := $(SHOT_HELPER).desktop
@@ -40,7 +41,7 @@ CB_PROTOCOLS := ext-data-control-v1 wlr-data-control-unstable-v1
 CB_GEN_H   := $(CB_PROTOCOLS:%=build/%-client-protocol.h)
 CB_GEN_C   := $(CB_PROTOCOLS:%=build/%-protocol.c)
 
-all: $(SS_LIB) $(CB_LIB) $(SH_LIB) $(BF_LIB) $(IME_LIB) $(INJ_LIB) $(PTT_DECODE) $(SHOT_HELPER) $(SHOT_HELPER_DESKTOP) $(CMD)
+all: $(SS_LIB) $(CB_LIB) $(SH_LIB) $(BF_LIB) $(IME_LIB) $(INJ_LIB) $(X11_AUD_LIB) $(PTT_DECODE) $(SHOT_HELPER) $(SHOT_HELPER_DESKTOP) $(CMD)
 
 build/qq-wl-portal.o: src/qq-wl-portal.c
 	@mkdir -p build
@@ -104,6 +105,11 @@ $(INJ_LIB): src/qq-inject.c
 	$(CC) $(CPPFLAGS) $(CFLAGS) -fPIC -Wall -Wextra \
 	    $(LDFLAGS) -shared -Wl,-z,defs -o $@ src/qq-inject.c -ldl
 
+# X11 语音通话延迟修复：不加载 libqq-wl-portal.so 时单独拦截 pa_stream_connect_record
+$(X11_AUD_LIB): src/qq-x11-audio.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) -fPIC -Wall -Wextra \
+	    $(LDFLAGS) -shared -Wl,-z,defs -o $@ src/qq-x11-audio.c -ldl
+
 # 语音消息解码：调 QQ 自带的 SILK 解码器。SONAME 设成 libbugly.so、导出 InitBuglyManager，
 # 顶替 QQ 那个单独加载不了的崩溃上报库（见源码文件头）
 $(PTT_DECODE): src/qq-ptt-decode.c
@@ -121,19 +127,21 @@ install: all
 	install -Dm755 $(BF_LIB)         $(DESTDIR)$(LIBEXECDIR)/$(BF_LIB)
 	install -Dm755 $(IME_LIB)        $(DESTDIR)$(LIBEXECDIR)/$(IME_LIB)
 	install -Dm755 $(INJ_LIB)        $(DESTDIR)$(LIBEXECDIR)/$(INJ_LIB)
+	install -Dm755 $(X11_AUD_LIB)    $(DESTDIR)$(LIBEXECDIR)/$(X11_AUD_LIB)
 	install -Dm755 $(PTT_DECODE)     $(DESTDIR)$(LIBEXECDIR)/$(PTT_DECODE)
 	for f in src/inject/*; do install -Dm644 "$$f" "$(DESTDIR)$(LIBEXECDIR)/inject/$${f##*/}"; done
 	install -Dm755 $(SHOT_HELPER)     $(DESTDIR)$(LIBEXECDIR)/$(SHOT_HELPER)
 	install -Dm755 src/xdg-open      $(DESTDIR)$(LIBEXECDIR)/bin/xdg-open
 	install -Dm644 $(SHOT_HELPER_DESKTOP) $(DESTDIR)$(DATADIR)/applications/$(SHOT_HELPER_DESKTOP)
 	install -Dm755 $(CMD)            $(DESTDIR)$(BINDIR)/$(CMD)
+	ln -sf $(CMD)                    $(DESTDIR)$(BINDIR)/linuxqq-fix
 	install -Dm644 $(CMD).desktop    $(DESTDIR)$(DATADIR)/applications/$(CMD).desktop
 	install -Dm644 README.md         $(DESTDIR)$(DOCDIR)/README.md
 	for f in docs/*.md; do install -Dm644 "$$f" "$(DESTDIR)$(DOCDIR)/$$f"; done
 	install -Dm644 LICENSE           $(DESTDIR)$(DATADIR)/licenses/$(NAME)/LICENSE
 
 clean:
-	rm -rf build src/*.o $(SS_LIB) $(CB_LIB) $(SH_LIB) $(BF_LIB) $(IME_LIB) $(INJ_LIB) $(PTT_DECODE) $(SHOT_HELPER) $(SHOT_HELPER_DESKTOP) $(CMD)
+	rm -rf build src/*.o $(SS_LIB) $(CB_LIB) $(SH_LIB) $(BF_LIB) $(IME_LIB) $(INJ_LIB) $(X11_AUD_LIB) $(PTT_DECODE) $(SHOT_HELPER) $(SHOT_HELPER_DESKTOP) $(CMD)
 
 print-version:
 	@echo $(VERSION)

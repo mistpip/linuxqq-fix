@@ -1,7 +1,12 @@
 
-# linuxqq-wayland-fix
+# linuxqq-fix (Wayland & X11)
 
-修复 Linux QQ 以 **Wayland** 运行时的屏幕分享、剪贴板、截图、麦克风声音延迟等等异常。
+> 本仓库 Fork 自 [SHORiN-KiWATA/linuxqq-wayland-fix](https://github.com/SHORiN-KiWATA/linuxqq-wayland-fix)，新增 **X11 / Wayland 会话自动检测与原生 X11 模式支持**。同一个启动器（`linuxqq-wayland-fix` / `linuxqq-fix`）和应用菜单快捷方式「**QQ（修复版）**」会自动识别当前环境：
+> - **Wayland 会话**：启用全部 Wayland 专属修复（屏幕共享、共享电脑声音、剪贴板、截图、输入法浮窗等）以及全部通用增强功能。
+> - **X11 会话**：自动以 `--ozone-platform=x11` 原生启动，跳过 Wayland 专属 Hook，保留并适配全部通用增强功能（语音消息收发与转文字、闪传卡片与发送闪传、图片文件预览、链接预览卡片、群成员移出拉黑、会话列表多选移除、消息悬停显示发送时间，以及独立的 `libqq-x11-audio.so` 语音通话低延迟修复）。
+> - 可通过环境变量 `QQ_FIX_BACKEND=auto|wayland|x11` 手动指定运行模式（默认 `auto`）。
+
+修复 Linux QQ 以 **Wayland** 运行时的屏幕分享、剪贴板、截图、麦克风声音延迟等等异常，并在 **X11** 下提供相同的通用功能增强。
 
 >一分钟视频介绍：[B 站](https://www.bilibili.com/video/BV1MKa66VEPS)
 

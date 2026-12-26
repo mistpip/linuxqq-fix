@@ -352,6 +352,7 @@ function wlCopy(data, mime) {
 }
 
 async function systemCopy(data, mime) {
+    if (!process.env.WAYLAND_DISPLAY) return false;
     if (await bridgeCopy(data, mime)) return true;
     if (await wlCopy(data, mime)) return true;
     log('剪贴板修复和 wl-copy 都用不了，只能用 Electron 的剪贴板（别的程序可能粘贴不到）');
@@ -382,7 +383,7 @@ async function fileAction(wc, a) {
             if (img.isEmpty()) throw new Error('这种图片格式不能复制，请用「另存为」');
             if (!await systemCopy(img.toPNG(), 'image/png')) {
                 clipboard.writeImage(img);
-                return toast('已复制图片（可能只能在 QQ 里粘贴）');
+                return toast(process.env.WAYLAND_DISPLAY ? '已复制图片（可能只能在 QQ 里粘贴）' : '已复制图片');
             }
             return toast('已复制图片');
         }

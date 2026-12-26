@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=QQ（Wayland修复版）
-Name[en]=QQ (Wayland Fix)
-Comment=修复了 Wayland 下屏幕共享、共享电脑声音和剪贴板的 QQ
-Comment[en]=Linux QQ with working screen sharing and clipboard on Wayland
+Name=QQ（修复版）
+Name[en]=QQ (Fix)
+Comment=自动适配 Wayland 与 X11 的 Linux QQ 修复与增强版（语音收发、闪传、预览、低延迟通话及 Wayland 共享/剪贴板/截图修复）
+Comment[en]=Linux QQ with auto Wayland/X11 detection, PTT, Flash Transfer, previews, low-latency voice, and Wayland fixes
 Exec=linuxqq-wayland-fix %U
 Icon=qq
 Terminal=false
